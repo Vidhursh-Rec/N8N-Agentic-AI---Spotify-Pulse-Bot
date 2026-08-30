@@ -1,0 +1,295 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "86b5c794-2774-4619-8a17-e4b277a91dc5",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1oYi02rs4Dzo4dv-wAW9eJ6JUYw3QBKTxaUSD0Sz5K84",
+          "mode": "list",
+          "cachedResultName": "PulseBot",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oYi02rs4Dzo4dv-wAW9eJ6JUYw3QBKTxaUSD0Sz5K84/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "job_prefs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oYi02rs4Dzo4dv-wAW9eJ6JUYw3QBKTxaUSD0Sz5K84/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "097bcf58-3b33-4d69-9446-d5d7704d3417",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5zjZYiCNJ1UghrT5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://www.linkedin.com/jobs/search/?keywords={{$json.keyword}}&location={{$json.location}}&f_TPR=r86400&position=1&pageNum=0",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "0f0e0887-151b-49b9-aeae-d1e805ecfd03",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "job_title",
+              "cssSelector": ".base-search-card__title"
+            },
+            {
+              "key": "company ",
+              "cssSelector": ".base-search-card__subtitle a"
+            },
+            {
+              "key": "location",
+              "cssSelector": ".job-search-card__location",
+              "returnValue": "html"
+            },
+            {
+              "key": "job_url",
+              "cssSelector": ".base-card__full-link",
+              "returnValue": "attribute",
+              "attribute": "href"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        0
+      ],
+      "id": "79a6dc34-0b74-4db4-870f-500e3ab9af6f",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a job matching assistant.\n\nHere is a job listing:\nJob Title: {{$json.job_title}}\nCompany: {{$json.company}}\nLocation: {{$json.location}}\nJob URL: {{$json.job_url}}\n\nMy profile:\n- I am a Computer Science student looking for software engineering roles\n- Skills: Python, JavaScript, n8n, automation\n- Location preference: Chennai\n\nTasks:\n1. Score this job from 0-100 based on how well it matches my profile\n2. Write a 3 line cover letter for this job\n\nRespond in this exact format:\nSCORE: [number]\nCOVER_LETTER: [3 lines]",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        736,
+        0
+      ],
+      "id": "73141093-9446-4aef-b97e-6b73f999d03d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        608,
+        208
+      ],
+      "id": "54290b01-45de-489a-b716-67593a098d30",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "uRZHc30cBXz3LviW",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8e76a6e0-b882-4a8c-b799-78810d41bce6",
+              "leftValue": "={{$json.output.match(/SCORE: (\\d+)/)[1].toNumber()}}",
+              "rightValue": 50,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1088,
+        0
+      ],
+      "id": "613f512a-3a03-4a2d-b522-e76011cbdb42",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "1422412893",
+        "text": "=🚀 New Job Match!\n\nSCORE: {{$json.output.match(/SCORE: (\\d+)/)[1]}}/100\n\n{{$json.output.match(/COVER_LETTER: ([\\s\\S]+)/)[1]}}\n\nApply here: {{$('HTML').item.json.job_url}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1296,
+        -96
+      ],
+      "id": "b9fd953c-bbfd-4846-917a-93120e0da482",
+      "name": "Send a text message",
+      "webhookId": "450c0c27-4bcc-40d0-a797-8ba44044dc38",
+      "credentials": {
+        "telegramApi": {
+          "id": "hirdPdya3uAHlEzK",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "e82867b9-8b5c-49e6-ab21-6409d9ee3d92",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ceb571c03e8a11d4d92306942a34df64db01db38ac578d9a587dd97612a55083"
+  },
+  "nodeGroups": [],
+  "id": "yx2UHUxlizY2Tsd8",
+  "tags": []
+}

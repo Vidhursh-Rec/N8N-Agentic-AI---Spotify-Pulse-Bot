@@ -1,0 +1,486 @@
+{
+  "name": "PulseBot Spotify",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c278b3f2-36bf-4dfd-9810-0298adc37173",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "recentlyPlayed"
+      },
+      "type": "n8n-nodes-base.spotify",
+      "typeVersion": 1,
+      "position": [
+        272,
+        -448
+      ],
+      "id": "42eaa5f5-8ba0-4e11-a231-249ee791ed4b",
+      "name": "Get the recently played tracks",
+      "credentials": {
+        "spotifyOAuth2Api": {
+          "id": "9CMaYFsGQbR87Fbu",
+          "name": "Spotify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1oYi02rs4Dzo4dv-wAW9eJ6JUYw3QBKTxaUSD0Sz5K84",
+          "mode": "list",
+          "cachedResultName": "PulseBot",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oYi02rs4Dzo4dv-wAW9eJ6JUYw3QBKTxaUSD0Sz5K84/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1306937627,
+          "mode": "list",
+          "cachedResultName": "spotify_tracks",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oYi02rs4Dzo4dv-wAW9eJ6JUYw3QBKTxaUSD0Sz5K84/edit#gid=1306937627"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "track_name ",
+              "displayName": "track_name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "artist",
+              "displayName": "artist",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "played_at",
+              "displayName": "played_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "track_name",
+              "displayName": "track_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "spotify_url",
+              "displayName": "spotify_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        704,
+        112
+      ],
+      "id": "ad67cdd7-40f4-42e5-a443-eb4e1a3f7a44",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5zjZYiCNJ1UghrT5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "87a0a5f8-9af3-412f-a54d-26aa5c29071c",
+              "name": "track_name",
+              "value": "={{$json.track.name}}",
+              "type": "string"
+            },
+            {
+              "id": "732e8ec4-5082-4d3e-b0e9-9eee673c0f0d",
+              "name": "artist",
+              "value": "={{$json.track.artists[0].name}}",
+              "type": "string"
+            },
+            {
+              "id": "a0f5ccdd-351e-4538-ba95-e36124bd6510",
+              "name": "played_at",
+              "value": "={{$json.played_at}}",
+              "type": "string"
+            },
+            {
+              "id": "4d4b4fd7-5b71-4918-83a3-2eb2e69b2015",
+              "name": "spotify_url",
+              "value": "={{$json.track.external_urls.spotify}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        -176
+      ],
+      "id": "6d35ac1c-697f-456a-982c-6dc31d8607f8",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "concatenate",
+              "field": "track_name"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        -208
+      ],
+      "id": "4e2dd052-669f-407b-8fa1-34197ce48c05",
+      "name": "Summarize"
+    },
+    {
+      "parameters": {
+        "chatId": "1422412893",
+        "text": "=🎵 Your Weekly Music Digest!  Recently Played: {{$('Edit Fields').all().map(i => `• ${i.json.track_name} - ${i.json.artist}`).join('\\n')}}  Total tracks this week: 50 Powered by PulseBot 🤖",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1264,
+        -16
+      ],
+      "id": "82e7ff10-823d-49e8-a298-6418083eb14b",
+      "name": "Send a text message",
+      "webhookId": "dd05ca82-c0a8-4fc0-b134-14e7f980dde4",
+      "credentials": {
+        "telegramApi": {
+          "id": "hirdPdya3uAHlEzK",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "myData",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.spotify",
+      "typeVersion": 1,
+      "position": [
+        1584,
+        -112
+      ],
+      "id": "001b315a-0f6e-4632-99c5-6c53c734d951",
+      "name": "Get your followed artists",
+      "credentials": {
+        "spotifyOAuth2Api": {
+          "id": "9CMaYFsGQbR87Fbu",
+          "name": "Spotify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        64
+      ],
+      "id": "520635a8-e935-4065-a3bf-ca867352a871",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"api_key\": \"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\",\n  \"query\": \"{{$('Limit').item.json.name}} music concert tour after {{$('Date & Time').item.json.currentDate.split('T')[0]}}\",\n  \"max_results\": 3\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1536,
+        320
+      ],
+      "id": "e1a9afb1-3a33-4e11-ba9a-d2bd137e5a20",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b80ca991-01c1-45d5-9e0f-6c6b44fea4f7",
+              "leftValue": "={{$json.results.length}}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1840,
+        320
+      ],
+      "id": "97c4c578-0dc7-41d7-8124-748652070493",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "1422412893",
+        "text": "=Concert Alert\n\nArtist: {{$('Limit').item.json.name}}\n\nDetails: {{$json.results[0].content}}\n\nSource: {{$json.results[0].url}}\n\nSearched on: {{$('Date & Time').item.json.currentDate.split('T')[0]}}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2160,
+        304
+      ],
+      "id": "3cd40828-3352-4175-8c50-3bf078077b29",
+      "name": "Send a text message1",
+      "webhookId": "b808b139-9292-4932-8d8f-d2dfe2a814c5",
+      "retryOnFail": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "hirdPdya3uAHlEzK",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        64
+      ],
+      "id": "7dbf9e13-d722-43f0-bed3-569f28a34634",
+      "name": "Date & Time"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get the recently played tracks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the recently played tracks": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Get your followed artists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get your followed artists": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Date & Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message1": {
+      "main": [
+        []
+      ]
+    },
+    "Date & Time": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "cf67ee3c-1b1f-4ada-b8b1-abf51525d73d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ceb571c03e8a11d4d92306942a34df64db01db38ac578d9a587dd97612a55083"
+  },
+  "nodeGroups": [],
+  "id": "oB2DFbcUxPz2fnrL",
+  "tags": []
+}
